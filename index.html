@@ -1298,6 +1298,8 @@
   /* ========== 手机端适配（≤768px）：电脑端完全不受影响 ========== */
   .m-cat-btn { display: none; }
   @media (max-width: 768px) {
+    /* 只允许上下滚动，禁止整页左右滑：城市 chip 那行自带独立横滑，不受影响 */
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
     /* 顶栏：塞下"☰ 分类"按钮 + 品牌缩小 */
     .topbar { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
     .m-cat-btn {
@@ -1387,10 +1389,86 @@
     .bottom-sheet .filterbar { display: flex !important; flex-direction: column; gap: 9px; }
     .bottom-sheet .filterbar .fgroup { flex-wrap: wrap; gap: 7px; }
     .bottom-sheet .filterbar .fchips { gap: 7px; }
+
+    /* ===== 2026-11-19 手机体验升级（电脑端零改动） ===== */
+    /* ① 筛选折叠：城市行常驻，届数/截止/快捷收进「筛选 ▾」，点开展开 */
+    .filterbar .fgroup, .filterbar .reset-filters { display: none; }
+    .filterbar.f-expanded .fgroup, .filterbar.f-expanded .reset-filters { display: flex; }
+    .m-filter-toggle {
+      display: inline-flex; align-items: center; gap: 4px; flex: none;
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card-bg); color: var(--text-2);
+      font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+    }
+    .m-filter-toggle em { font-style: normal; color: var(--theme); font-weight: 700; }
+    .m-filter-toggle .arr { display: inline-block; transition: transform .2s; font-size: 10px; }
+    body.m-fexpanded .m-filter-toggle .arr { transform: rotate(180deg); }
+    body.m-fexpanded .m-filter-toggle { border-color: var(--theme); color: var(--theme); }
+    .m-filter-bar { display: none; }   /* 旧 ⚙ 入口退役，改用行内「筛选 ▾」 */
+    /* ② 顶部常驻搜索框 */
+    .m-top-search {
+      display: flex; align-items: center; gap: 8px;
+      margin: 10px 14px 0; padding: 0 14px; height: 44px;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+      position: relative;
+    }
+    .m-top-search:focus-within { border-color: var(--theme); }
+    .m-top-search .ts-ico { flex: none; font-size: 15px; opacity: .8; }
+    .m-top-search input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: var(--text); font-size: 16px; font-family: inherit;
+    }
+    .m-top-search .clear-btn { position: static; flex: none; }
+    /* ③ 城市 chip 右缘渐隐暗示可横滑 + 首次访问轻晃提示 */
+    .city-chips { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, #000 86%, transparent 100%); }
+    .city-chips.hint-sway { animation: chipSway 1.6s ease-in-out 2; }
+    @keyframes chipSway {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      60% { transform: translateX(6px); }
+    }
+    /* ⑧ 底部导航砍到 5 个：春招/设置/反馈收进「更多」弹层 */
+    .rail-btn[data-rail="spring"], #btnSetting, #btnFeedback { display: none; }
+    .m-more-btn { display: flex; flex: 1; position: relative; }
+    .m-more-btn.has-sub::after {
+      content: ""; position: absolute; top: 5px; left: 50%; margin-left: 14px;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--theme);
+    }
+    /* ⑥ 卡片瘦身：渠道行挪进详情弹层 */
+    .card .channel { display: none; }
+    /* ⑩ 按钮主题色渐变化 + 公司名超长省略 */
+    .card .apply { background: linear-gradient(135deg, var(--theme), var(--theme-dark)); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+    .card .company { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    .card .co-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card .company .new { flex: none; }
+    /* ⑤ 智能相对日期 + ⑦ 今日上新 + ④ 人话统计 */
+    .dl-raw { display: none; }
+    .dl-rel { display: inline; }
+    .dl-rel .dl-urgent { color: #F1444E; font-weight: 800; }
+    .new-r { display: none; }
+    .new-m { display: inline; }
+    .ended-mini { display: none; }
+    .ended-mini-m { display: inline; opacity: .75; }
+    /* ⑨ 悬浮回顶按钮 */
+    .back-top {
+      display: flex; align-items: center; justify-content: center;
+      position: fixed; right: 14px; bottom: 82px; z-index: 60;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--theme); color: #FFFFFF; font-size: 20px; font-weight: 800;
+      border: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+      opacity: 0; visibility: hidden; transform: translateY(8px);
+      transition: opacity .25s, transform .25s, visibility .25s;
+    }
+    .back-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+    .back-top:active { transform: scale(.92); }
   }
 
   /* ========== 手机底部弹层（岗位详情 / 筛选）：触屏 JS 调起，桌面端不会触发 ========== */
   .m-filter-bar { display: none; }   /* 桌面默认隐藏，媒体查询里才放开 */
+  /* ===== 手机端专属元素：桌面默认隐藏 ===== */
+  .m-top-search, .m-filter-toggle, .m-more-btn, .back-top { display: none; }
+  /* 双版本文案：默认显示桌面版（NEW / 原始日期 / 已结束计数），媒体查询里翻转 */
+  .dl-rel, .new-m, .ended-mini-m { display: none; }
   .sheet-mask {
     position: fixed; left: 0; right: 0; top: 0; bottom: 0;
     background: rgba(0, 0, 0, .5);
@@ -1429,6 +1507,20 @@
   /* 弹层里的岗位信息比悬停卡大一号 */
   .bottom-sheet .jt-c .jt-title { font-size: 18px; }
   .bottom-sheet .jt-c .jt-intro { font-size: 13.5px; line-height: 2; }
+
+  /* 手机端「更多」弹层条目：春招 / 设置 / 反馈 */
+  .m-more-body { display: flex; flex-direction: column; gap: 10px; padding: 6px 4px 12px; }
+  .m-more-item {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 14px 16px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--card-bg); color: var(--text);
+    font-family: inherit; font-size: 15px; text-align: left; cursor: pointer;
+    transition: transform .12s;
+  }
+  .m-more-item .ico { font-size: 20px; flex: none; }
+  .m-more-item .sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .m-more-item .n { margin-left: auto; font-size: 12px; color: var(--theme); font-weight: 700; }
+  .m-more-item:active { transform: scale(.98); }
   .sh-role { font-size: 15px; color: var(--theme); font-weight: 700; margin-bottom: 8px; line-height: 1.6; }
   .sh-time { font-size: 12.5px; color: var(--text-2); margin-top: 8px; }
   .sh-channel { font-size: 12px; color: var(--text-3); margin-top: 4px; }
@@ -1470,6 +1562,8 @@
   <div class="rail-spacer"></div>
   <button class="rail-feature fav-feature" id="btnFavs" title="我收藏的岗位"><span class="ico">⭐</span>我的<br>收藏<span class="n" id="n-favs"></span></button>
   <button class="rail-feature" id="btnDiagnose" title="单击打开：AI 简历诊断"><span class="ico">💻</span>AI诊断<br>简历</button>
+  <!-- 手机端「更多」入口：春招/设置/反馈收进来（桌面端隐藏） -->
+  <button class="rail-feature m-more-btn" id="mMoreBtn" title="更多：春招 / 设置 / 反馈"><span class="ico">⋯</span><span class="lbl">更多</span></button>
   <div class="rail-divider"></div>
   <button class="rail-setting" id="btnSetting"><span class="ico">⚙️</span>设置</button>
   <button class="rail-setting" id="btnFeedback"><span class="ico">✉️</span>反馈</button>
@@ -1591,6 +1685,9 @@
 <!-- 手机端抽屉遮罩：桌面端永远隐藏 -->
 <div class="drawer-mask" id="drawerMask"></div>
 
+<!-- 手机端悬浮回顶按钮（下滑超过2屏出现，电脑端隐藏） -->
+<button class="back-top" id="backTop" aria-label="回到顶部">↑</button>
+
 <!-- 第二列：搜索 + 岗位分类 -->
 <aside class="col2">
   <div class="search-box">
@@ -1616,6 +1713,13 @@
     </div>
   </div>
 
+  <!-- 手机端顶部常驻搜索框：搜公司/岗位/关键词（≤768px 才显示，电脑端走左栏搜索框） -->
+  <div class="m-top-search" id="mTopSearchBox">
+    <span class="ts-ico">🔍</span>
+    <input type="search" id="mTopSearch" placeholder="搜索公司 / 岗位 / 关键词" autocomplete="off">
+    <button class="clear-btn" id="mTopClear" title="清空搜索" style="display:none">×</button>
+  </div>
+
   <!-- 滚动公告横幅：今日新增 + 重要国企截止倒计时（手机端隐藏） -->
   <div class="notice-bar" id="noticeBar"><span class="nb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5v3a1.5 1.5 0 0 0 1.5 1.5H6l3.5 3.5V5.5L6 9H4.5A1.5 1.5 0 0 0 3 10.5z" fill="currentColor" stroke="none"/><path d="M14 9.2a4 4 0 0 1 0 5.6"/><path d="M16.8 6.6a8 8 0 0 1 0 10.8"/></svg></span><div class="nb-viewport"><div class="nb-track" id="nbTrack"></div></div></div>
 
@@ -1627,6 +1731,8 @@
     <span class="citybar-label">城市</span>
     <div class="city-search"><input type="text" id="citySearch" placeholder="搜索城市"><button class="clear-btn clear-sm" id="clearCity" title="清空" style="display:none">×</button></div>
     <div class="city-chips" id="cityChips"></div>
+    <!-- 手机端筛选开关：点开展开届数/截止/快捷三行（电脑端隐藏） -->
+    <button type="button" class="m-filter-toggle" id="mFilterToggle">筛选<em id="mFilterToggleN"></em><span class="arr">▾</span></button>
   </div>
 
   <!-- 筛选条：届数（多选）+ 投递截止时间（排序/限时），Boss直聘式紧凑横排 -->
@@ -1965,6 +2071,10 @@
         cityExpanded = false;
         var si = document.getElementById("searchInput");
         if (si) si.value = "";
+        var msi = document.getElementById("mTopSearch");
+        if (msi) msi.value = "";
+        var mcl = document.getElementById("mTopClear");
+        if (mcl) mcl.style.display = "none";
         var cs = document.getElementById("citySearch");
         if (cs) cs.value = "";
         var cc = document.getElementById("clearCity");
@@ -2158,11 +2268,18 @@
     filterbar.style.display = favMode ? "none" : "";
     /* 手机端筛选入口：收藏模式一起藏，顺便更新已选条件数 */
     var mfbBar = document.getElementById("mFilterBar");
-    if (mfbBar) mfbBar.style.display = favMode ? "none" : "";
+    if (mfbBar) mfbBar.style.display = "none";   /* 旧 ⚙ 入口已退役（改用城市行「筛选 ▾」） */
     var mfc = document.getElementById("mFilterCount");
     if (mfc) {
       var fn = selGrads.length + (dlMode ? 1 : 0) + (quickFilter ? 1 : 0);
       mfc.textContent = fn ? " · 已选 " + fn : "";
+    }
+    /* 手机端「筛选 ▾」开关：同步显隐与已选数 */
+    var mft = document.getElementById("mFilterToggle");
+    if (mft) {
+      mft.style.display = favMode ? "none" : "";
+      var ftn = document.getElementById("mFilterToggleN");
+      if (ftn) ftn.textContent = fn ? "(" + fn + ")" : "";
     }
     /* 「取消所有筛选」按钮：有任何筛选条件（城市/届数/截止/快捷/搜索词）才亮出来 */
     var resetBtn = document.getElementById("resetFilters");
@@ -2266,14 +2383,14 @@
       card.setAttribute("data-idx", i2);   // 悬停详情用：对应 jobs 数组下标
       card.innerHTML =
         (bToday || bTmr ? '<div class="corner-badges">' + bToday + bTmr + '</div>' : '') +
-        '<div class="company">' + endedBadge + j2.company + (j2.isNew && !j2.fresh && !j2.ended ? '<span class="new">NEW</span>' : '') + '</div>' +
+        '<div class="company">' + endedBadge + '<span class="co-name">' + j2.company + '</span>' + (j2.isNew && !j2.fresh && !j2.ended ? '<span class="new"><span class="new-r">NEW</span><span class="new-m">今日上新</span></span>' : '') + '</div>' +
         '<div class="role">' + j2.title + '</div>' +
         '<div class="tags">' +
           (j2.city === "未公布" ? "" : '<span class="tag city">📍 ' + j2.city + '</span>') +
           '<span class="tag ' + tagClass(j2.type) + '">' + (j2.type || "其他") + '</span>' +
           (j2.batch ? '<span class="tag batch">' + batchTagText(j2) + '</span>' : '') +
         '</div>' +
-        '<div class="time">⏰ 截止 ' + j2.deadline + ' · 更新 ' + (j2.updated || "—") + '</div>' +
+        '<div class="time">⏰ <span class="dl-raw">截止 ' + j2.deadline + ' · 更新 ' + (j2.updated || "—") + '</span><span class="dl-rel">' + mobileDeadlineText(j2, baseTs, TOMORROW_TS) + '</span></div>' +
         '<div class="channel">' + channelText(j2) + '</div>' +
         '<div class="bottom">' + applyHtml +
           '<button class="fav-star' + (isFav(j2) ? " on" : "") + '" data-fav="' + encodeURIComponent(jobKey(j2)) + '" title="' + (isFav(j2) ? "取消收藏" : "收藏这个岗位") + '">' + (isFav(j2) ? "★" : "☆") + '</button>' +
@@ -2308,7 +2425,7 @@
     countEl.innerHTML = favMode
       ? '⭐ 我的收藏 <b>' + ordered.length + '</b> 个岗位<div class="count-meta">收藏保存在本机浏览器，换分类、关页面都不会丢</div>'
       : '共 <b>' + ordered.length + '</b> 个岗位' +
-      (currentType !== "__ended__" && endedTotal ? '<span class="ended-mini">❗ 含已结束 ' + endedTotal + ' 个（排最后）</span>' : '') +
+      (currentType !== "__ended__" && endedTotal ? '<span class="ended-mini">❗ 含已结束 ' + endedTotal + ' 个（排最后）</span><span class="ended-mini-m">已截止的自动排在最后</span>' : '') +
       (recommendMode ? '<span class="rec-flag">🎯 AI 推荐筛选中</span>' : '') +
       '<div class="count-meta">数据截至 ' + (window.DATA_GENERATED_AT || "今日") + ' · 每日 8:00 自动更新最新岗位</div>';
     /* 顶部"退出推荐筛选"按钮只在推荐模式出现 */
@@ -2334,6 +2451,18 @@
     var best = currentRail;
     for (var r in count) { if (count[r] > count[best]) best = r; }
     return best;
+  }
+  /* 手机端相对截止文案：≤7天显示"仅剩N天"（≤3天红字），>7天显示日期，过期显示"已截止"（电脑端不调用） */
+  function mobileDeadlineText(j, baseTs, tmrTs) {
+    var upd = j.updated ? " · 更新 " + j.updated : "";
+    if (j.ended) return "已截止" + upd;
+    var ts = dlTsOf(j);
+    if (ts === null) return "暂未公布截止" + upd;
+    var days = Math.round((ts - baseTs) / 86400000);
+    if (ts === tmrTs) return '<b class="dl-urgent">明天截止</b>' + upd;
+    if (days === 0) return '<b class="dl-urgent">今天截止</b>' + upd;
+    if (days >= 2 && days <= 7) return '<b class="dl-urgent">仅剩 ' + days + ' 天截止</b>' + upd;
+    return "截止 " + j.deadline + upd;
   }
   function applyRail(r) {
     if (r === currentRail) return;
@@ -2471,6 +2600,143 @@
     render();
     citySearch.focus();
   });
+
+  /* ===== 手机端顶部常驻搜索框：与左栏搜索框同行为，输入词当前栏搜不到时自动跳到结果最多的栏 ===== */
+  (function () {
+    var mi = document.getElementById("mTopSearch");
+    var mc = document.getElementById("mTopClear");
+    if (!mi) return;
+    var railTimer = null;
+    mi.addEventListener("input", function () {
+      keyword = mi.value.trim().toLowerCase();
+      if (mc) mc.style.display = mi.value ? "" : "none";
+      render();
+      /* 500ms 停止输入后：当前栏一个结果都没有 → 自动跳到有结果的栏（复用点搜索建议的同款逻辑） */
+      clearTimeout(railTimer);
+      if (keyword) {
+        railTimer = setTimeout(function () {
+          var has = false;
+          for (var i = 0; i < jobs.length; i++) {
+            var j = jobs[i];
+            if (railOf(j) !== currentRail || j.ended) continue;
+            var s = ((j.company || "") + " " + (j.title || "")).toLowerCase();
+            if (s.indexOf(keyword) !== -1) { has = true; break; }
+          }
+          if (!has) applyRail(autoRailFor(false, keyword));
+        }, 500);
+      }
+    });
+    if (mc) mc.addEventListener("click", function () {
+      mi.value = "";
+      mc.style.display = "none";
+      keyword = "";
+      render();
+      mi.focus();
+    });
+    mi.addEventListener("keydown", function (e) { if (e.key === "Enter") mi.blur(); });
+  })();
+
+  /* ===== 手机端「筛选 ▾」开关：展开/收起届数·截止·快捷三行，状态记忆本机 ===== */
+  (function () {
+    var t = document.getElementById("mFilterToggle");
+    var fb = document.getElementById("filterbar");
+    if (!t || !fb) return;
+    t.addEventListener("click", function () {
+      var on = fb.classList.toggle("f-expanded");
+      document.body.classList.toggle("m-fexpanded", on);
+      try { localStorage.setItem("mFExpanded", on ? "1" : "0"); } catch (e) {}
+    });
+    try {
+      if (localStorage.getItem("mFExpanded") === "1") {
+        fb.classList.add("f-expanded");
+        document.body.classList.add("m-fexpanded");
+      }
+    } catch (e) {}
+  })();
+
+  /* ===== 手机端「更多」弹层：春招 / 设置 / 反馈 三个入口（电脑端按钮隐藏，点了也没副作用） ===== */
+  (function () {
+    var mBtn = document.getElementById("mMoreBtn");
+    if (!mBtn) return;
+    var sheet = document.createElement("div");
+    sheet.className = "bottom-sheet";
+    sheet.id = "mMoreSheet";
+    sheet.innerHTML =
+      '<div class="sheet-grab"></div>' +
+      '<div class="sheet-head"><div class="sh-title">更多</div>' +
+      '<button class="sheet-close" type="button" aria-label="关闭">✕</button></div>' +
+      '<div class="sheet-body m-more-body">' +
+        '<button type="button" class="m-more-item" data-act="spring"><span class="ico">🏛️</span><div><b>春招岗位</b><div class="sub">次年 3~5 月集中释放，上新中</div></div><span class="n" id="mN-spring"></span></button>' +
+        '<button type="button" class="m-more-item" data-act="setting"><span class="ico">⚙️</span><div><b>设置</b><div class="sub">8 套主题配色随心换</div></div></button>' +
+        '<button type="button" class="m-more-item" data-act="feedback"><span class="ico">✉️</span><div><b>反馈</b><div class="sub">联系创作者邮箱</div></div></button>' +
+      '</div>';
+    document.body.appendChild(sheet);
+    var springN = sheet.querySelector("#mN-spring");
+    function openMore() {
+      var sb = document.querySelector('.rail-btn[data-rail="spring"] .n');
+      if (springN && sb) springN.textContent = sb.textContent || "";
+      sheetMask.classList.add("open");
+      sheet.classList.add("open");
+      lockScroll();
+    }
+    function closeMore() {
+      sheet.classList.remove("open");
+      sheetMask.classList.remove("open");
+      unlockScroll();
+    }
+    window.__closeMoreSheet = closeMore;   /* 供 closeSheets 兜底调用 */
+    mBtn.addEventListener("click", openMore);
+    sheet.querySelector(".sheet-close").addEventListener("click", closeMore);
+    sheet.addEventListener("click", function (e) {
+      var it = e.target.closest ? e.target.closest(".m-more-item") : null;
+      if (!it) return;
+      var act = it.getAttribute("data-act");
+      closeMore();
+      sheetMask.classList.remove("open");
+      if (act === "spring") {
+        var sb = document.querySelector('.rail-btn[data-rail="spring"]');
+        if (sb) sb.click();               /* 走既有 rail 切换逻辑（会自动收抽屉、重置筛选） */
+      } else if (act === "setting") {
+        var st = document.getElementById("btnSetting");
+        if (st) st.click();
+      } else if (act === "feedback") {
+        var fbk = document.getElementById("btnFeedback");
+        if (fbk) fbk.click();
+      }
+    });
+    /* 春招激活时（按钮手机端隐藏），「更多」上点亮小圆点提示入口在这里 */
+    document.querySelectorAll(".rail-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        mBtn.classList.toggle("has-sub", this.getAttribute("data-rail") === "spring" && this.classList.contains("active"));
+      });
+    });
+  })();
+
+  /* ===== 手机端悬浮回顶按钮：下滑超过 2 屏出现，点击平滑回顶 ===== */
+  (function () {
+    var bt = document.getElementById("backTop");
+    if (!bt) return;
+    window.addEventListener("scroll", function () {
+      bt.classList.toggle("show", window.scrollY > 900);
+    }, { passive: true });
+    bt.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  })();
+
+  /* ===== 手机端城市 chip 首次访问轻晃：暗示可以左右滑动（晃过一次就不再打扰） ===== */
+  (function () {
+    var cc = document.getElementById("cityChips");
+    if (!cc) return;
+    var seen = false;
+    try { seen = localStorage.getItem("mCityHint") === "1"; } catch (e) {}
+    if (seen) return;
+    setTimeout(function () {
+      cc.classList.add("hint-sway");
+      try { localStorage.setItem("mCityHint", "1"); } catch (e) {}
+      setTimeout(function () { cc.classList.remove("hint-sway"); }, 3500);
+    }, 900);
+  })();
   var FEEDBACK_EMAIL = "ysr040921@qq.com";
   var btnFeedback = document.getElementById("btnFeedback");
   var fbPop = document.createElement("div");
@@ -3586,6 +3852,7 @@
     sheetMask.classList.remove("open");
     jobSheet.classList.remove("open");
     if (window.__closeFilterSheet) window.__closeFilterSheet();   /* 手机筛选弹层：顺带把筛选条放回原位（旋转屏兜底） */
+    if (window.__closeMoreSheet) window.__closeMoreSheet();       /* 手机「更多」弹层兜底 */
     unlockScroll();
   }
   sheetMask.addEventListener("click", closeSheets);
